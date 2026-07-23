@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>شاشة الخزنة الذكية - لوحة التحكم الطبية الشاملة</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -10,191 +10,204 @@
     <!-- مكتبة قراءة QR Code عبر الكاميرا -->
     <script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
     <style>
-        body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; }
-        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        body { font-family: 'Cairo', sans-serif; background-color: #f8fafc; -webkit-tap-highlight-color: transparent; }
+        .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .tab-btn.active { background-color: #0d9488; color: #ffffff; border-color: #0d9488; font-weight: 800; shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); }
     </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col antialiased selection:bg-teal-500 selection:text-white">
+<body class="text-slate-800 min-h-screen flex flex-col antialiased selection:bg-teal-500 selection:text-white pb-6">
 
     <!-- شريط الرأس الطبي -->
-    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 p-4 shadow-sm">
-        <div class="container mx-auto max-w-6xl flex flex-col sm:flex-row justify-between items-center gap-4">
-            <h1 class="text-xl font-black flex items-center gap-3 text-slate-800">
-                <span class="p-2.5 bg-teal-50 text-teal-600 rounded-xl border border-teal-100 text-2xl shadow-sm">🏥</span> 
-                <div>
-                    <span class="block text-lg font-black text-slate-800 leading-tight">لوحة تقارير الخزنة والملاءة المالية</span>
-                    <span class="block text-xs text-slate-500 font-semibold mt-0.5">النظام الذكي لمتابعة الصيدلية والعيادة البيطرية</span>
-                </div>
-            </h1>
+    <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-50 p-3 sm:p-4 shadow-sm">
+        <div class="container mx-auto max-w-6xl flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div class="flex items-center justify-between w-full sm:w-auto">
+                <h1 class="text-lg sm:text-xl font-black flex items-center gap-2.5 text-slate-800">
+                    <span class="p-2 bg-teal-50 text-teal-600 rounded-xl border border-teal-100 text-xl sm:text-2xl">🏥</span> 
+                    <div>
+                        <span class="block text-base sm:text-lg font-black text-slate-800 leading-tight">لوحة تقارير الخزنة والملاءة المالية</span>
+                        <span class="block text-[10px] sm:text-xs text-slate-500 font-semibold mt-0.5">النظام الذكي لمتابعة الصيدلية والعيادة البيطرية</span>
+                    </div>
+                </h1>
+            </div>
+
             <!-- مؤشر حالة الاتصال اللحظي -->
-            <div id="statusBadge" class="flex items-center gap-2.5 bg-slate-50 px-4 py-2 rounded-full border border-rose-200 transition-all duration-300 shadow-sm">
+            <div id="statusBadge" class="flex items-center justify-center gap-2 bg-slate-50 px-3.5 py-1.5 rounded-full border border-rose-200 transition-all duration-300 shadow-sm w-full sm:w-auto">
                 <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)] animate-pulse"></span>
                 <span id="statusText" class="text-xs font-bold text-rose-600">غير متصل بسيرفر الصيدلية</span>
             </div>
         </div>
     </header>
 
-    <main class="container mx-auto max-w-6xl p-4 sm:p-6 flex-grow space-y-6 my-2">
+    <main class="container mx-auto max-w-6xl p-3 sm:p-6 flex-grow space-y-5">
         
         <!-- واجهة إعدادات الاتصال السريع والماسح الضوئي -->
-        <section id="connectionPanel" class="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm relative overflow-hidden transition-all">
+        <section id="connectionPanel" class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-sm relative overflow-hidden transition-all">
             <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-teal-400 via-emerald-500 to-teal-600"></div>
             
-            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-4">
+            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-2 mb-3">
                 <div>
-                    <h2 class="text-sm font-bold text-teal-800 flex items-center gap-2">⚡ تهيئة الجسر اللاسلكي المباشر</h2>
-                    <p class="text-xs text-slate-500">امسح الـ QR من شاشة الكمبيوتر أو أدخل معرّف الاتصال للربط التلقائي.</p>
+                    <h2 class="text-xs sm:text-sm font-bold text-teal-800 flex items-center gap-2">⚡ تهيئة الجسر اللاسلكي المباشر</h2>
+                    <p class="text-[11px] sm:text-xs text-slate-500">امسح الـ QR من شاشة الكمبيوتر أو أدخل معرّف الاتصال للربط التلقائي.</p>
                 </div>
-                <button onclick="toggleScanner()" class="bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm">
+                <button onclick="toggleScanner()" class="bg-teal-50 hover:bg-teal-100 text-teal-700 border border-teal-200 px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm w-full sm:w-auto">
                     📷 مسح QR Code بالكاميرا
                 </button>
             </div>
 
             <!-- شاشة الكاميرا للـ QR Code -->
-            <div id="qrScannerContainer" class="hidden mb-4 p-4 bg-slate-900 rounded-2xl border border-slate-700 text-center relative">
-                <div class="flex justify-between items-center mb-2 px-2 text-white">
+            <div id="qrScannerContainer" class="hidden mb-4 p-3 bg-slate-900 rounded-2xl border border-slate-700 text-center relative">
+                <div class="flex justify-between items-center mb-2 px-1 text-white">
                     <span class="text-xs font-bold">وجّه الكاميرا نحو كود QR على شاشة الكمبيوتر</span>
-                    <button onclick="toggleScanner()" class="text-rose-400 font-bold text-sm bg-rose-500/10 px-2 py-1 rounded-lg">إغلاق الكاميرا ✕</button>
+                    <button onclick="toggleScanner()" class="text-rose-400 font-bold text-xs bg-rose-500/20 px-2 py-1 rounded-lg">إغلاق ✕</button>
                 </div>
-                <div id="reader" class="overflow-hidden rounded-xl max-w-sm mx-auto"></div>
+                <div id="reader" class="overflow-hidden rounded-xl max-w-xs mx-auto"></div>
             </div>
             
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
                 <div class="md:col-span-3">
-                    <label class="block text-xs font-bold mb-1.5 text-slate-600">معرّف الاتصال (WebSocket / Local IP / ngrok):</label>
-                    <input type="text" id="serverUri" value="ws://localhost:8081" 
-                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-teal-700 font-mono text-left tracking-wide focus:outline-none focus:border-teal-500 focus:bg-white transition-all shadow-inner placeholder-slate-400 font-bold">
+                    <label class="block text-xs font-bold mb-1 text-slate-600">معرّف الاتصال (WebSocket / Local IP / ngrok):</label>
+                    <input type="text" id="serverUri" value="wss://preformed-flop-kitten.ngrok-free.dev" 
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-teal-700 font-mono text-left text-xs sm:text-sm tracking-wide focus:outline-none focus:border-teal-500 focus:bg-white transition-all shadow-inner font-bold">
                 </div>
                 <div>
                     <button id="btnConnect" onclick="connectToComputer()" 
-                            class="w-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold py-3 px-4 rounded-xl shadow-md shadow-teal-600/10 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                            class="w-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold py-2.5 px-4 rounded-xl shadow-md active:scale-[0.98] transition-all flex items-center justify-center gap-2 text-xs sm:text-sm">
                         <span>ربط الاتصال</span> 📡
                     </button>
                 </div>
             </div>
         </section>
 
-        <!-- لوحة الأداء المالي والتقارير الشاملة -->
-        <section id="reportsPanel" class="opacity-50 pointer-events-none transition-all duration-500 space-y-6">
+        <!-- لوحة التحكم الرئيسية والتبويبات -->
+        <section id="reportsPanel" class="opacity-50 pointer-events-none transition-all duration-500 space-y-5">
             
-            <div class="flex flex-col sm:flex-row justify-between sm:items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-                <div>
-                    <h2 class="text-base font-extrabold text-slate-800 flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-teal-500 animate-pulse"></span>
-                        الموقف المالي والتحليلات اللحظية
-                    </h2>
-                    <p class="text-xs text-slate-500 mt-0.5" id="lastUpdatedTime">آخر تحديث: بانتظار سحب البيانات...</p>
-                </div>
-                <button onclick="requestDataRefresh()" 
-                        class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-200 active:scale-[0.95] transition-all flex items-center justify-center gap-2 shadow-sm">
-                    🔄 سحب وتحديث فوري للبيانات
+            <!-- أشرطة التنقل الهامة (Tabs Navigation) -->
+            <div class="flex items-center gap-2 overflow-x-auto custom-scrollbar pb-1">
+                <button onclick="switchTab('summary')" id="tabBtn-summary" class="tab-btn active border border-slate-200 bg-white text-slate-700 px-4 py-2.5 rounded-xl text-xs font-bold shrink-0 transition-all flex items-center gap-2 shadow-sm">
+                    📊 الملخص المالي
+                </button>
+                <button onclick="switchTab('invoices')" id="tabBtn-invoices" class="tab-btn border border-slate-200 bg-white text-slate-700 px-4 py-2.5 rounded-xl text-xs font-bold shrink-0 transition-all flex items-center gap-2 shadow-sm">
+                    🛒 الفواتير والمبيعات <span id="badgeInvoicesCount" class="bg-teal-100 text-teal-800 px-1.5 py-0.5 rounded-full text-[10px]">0</span>
+                </button>
+                <button onclick="switchTab('expenses')" id="tabBtn-expenses" class="tab-btn border border-slate-200 bg-white text-slate-700 px-4 py-2.5 rounded-xl text-xs font-bold shrink-0 transition-all flex items-center gap-2 shadow-sm">
+                    💸 المصروفات والخرج <span id="badgeExpensesCount" class="bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded-full text-[10px]">0</span>
+                </button>
+                <button onclick="switchTab('items')" id="tabBtn-items" class="tab-btn border border-slate-200 bg-white text-slate-700 px-4 py-2.5 rounded-xl text-xs font-bold shrink-0 transition-all flex items-center gap-2 shadow-sm">
+                    📦 تقارير الأصناف والنواقص <span id="badgeItemsCount" class="bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded-full text-[10px]">0</span>
+                </button>
+                <button onclick="requestDataRefresh()" class="mr-auto bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2.5 rounded-xl border border-slate-200 transition-all shrink-0 flex items-center gap-1">
+                    🔄 تحديث
                 </button>
             </div>
 
-            <!-- شبكة كروت الملخص المالي الرئيسية -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                
-                <!-- إجمالي المبيعات -->
-                <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-bold text-slate-500">إجمالي المبيعات</p>
-                            <p id="valSales" class="text-2xl font-black text-slate-900 mt-1 font-mono tracking-tight">0.00 ج.م</p>
+            <div class="text-[11px] text-slate-500 font-semibold px-1" id="lastUpdatedTime">آخر تحديث: بانتظار سحب البيانات...</div>
+
+            <!-- TAB 1: الملخص المالي -->
+            <div id="tabView-summary" class="tab-content space-y-5">
+                <!-- شبكة كروت الملخص المالي الرئيسية -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <!-- إجمالي المبيعات -->
+                    <div class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm relative overflow-hidden">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] sm:text-xs font-bold text-slate-500">إجمالي المبيعات</p>
+                                <p id="valSales" class="text-base sm:text-xl font-black text-slate-900 mt-1 font-mono">0.00 ج.م</p>
+                            </div>
+                            <div class="p-2 sm:p-3 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100 text-lg">💵</div>
                         </div>
-                        <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl border border-emerald-100 text-xl">💵</div>
-                    </div>
-                    <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between text-[11px] text-slate-500">
-                        <span>المقبوضات الكاش:</span>
-                        <span id="valCashIncome" class="font-bold text-slate-700">0.00 ج.م</span>
-                    </div>
-                </div>
-
-                <!-- صافي الأرباح -->
-                <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-bold text-slate-500">صافي الأرباح الحقيقية</p>
-                            <p id="valProfit" class="text-2xl font-black text-teal-600 mt-1 font-mono tracking-tight">0.00 ج.م</p>
+                        <div class="mt-2 pt-2 border-t border-slate-100 flex justify-between text-[10px] sm:text-[11px] text-slate-500">
+                            <span>كاش:</span>
+                            <span id="valCashIncome" class="font-bold text-slate-700">0.00</span>
                         </div>
-                        <div class="p-3 bg-teal-50 text-teal-600 rounded-xl border border-teal-100 text-xl">📈</div>
                     </div>
-                    <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between text-[11px] text-slate-500">
-                        <span>تكلفة البضاعة المباعة:</span>
-                        <span id="valCOGS" class="font-bold text-slate-700">0.00 ج.م</span>
-                    </div>
-                </div>
 
-                <!-- إجمالي المصروفات -->
-                <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-bold text-slate-500">إجمالي المصروفات</p>
-                            <p id="valExpenses" class="text-2xl font-black text-rose-600 mt-1 font-mono tracking-tight">0.00 ج.م</p>
+                    <!-- صافي الأرباح -->
+                    <div class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm relative overflow-hidden">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] sm:text-xs font-bold text-slate-500">صافي الأرباح</p>
+                                <p id="valProfit" class="text-base sm:text-xl font-black text-teal-600 mt-1 font-mono">0.00 ج.م</p>
+                            </div>
+                            <div class="p-2 sm:p-3 bg-teal-50 text-teal-600 rounded-xl border border-teal-100 text-lg">📈</div>
                         </div>
-                        <div class="p-3 bg-rose-50 text-rose-600 rounded-xl border border-rose-100 text-xl">💸</div>
-                    </div>
-                    <div class="mt-3 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
-                        <span>خارجي ومصروفات تشغيلية</span>
-                    </div>
-                </div>
-
-                <!-- رأس المال والتقييم -->
-                <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm hover:shadow-md transition-shadow relative overflow-hidden">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <p class="text-xs font-bold text-slate-500">رأس المال بالمخازن</p>
-                            <p id="valCapital" class="text-2xl font-black text-indigo-600 mt-1 font-mono tracking-tight">0.00 ج.م</p>
+                        <div class="mt-2 pt-2 border-t border-slate-100 flex justify-between text-[10px] sm:text-[11px] text-slate-500">
+                            <span>تكلفة المباع:</span>
+                            <span id="valCOGS" class="font-bold text-slate-700">0.00</span>
                         </div>
-                        <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100 text-xl">📦</div>
                     </div>
-                    <div class="mt-3 pt-2 border-t border-slate-100 flex justify-between text-[11px] text-slate-500">
-                        <span>مقدار الزكاة المستحقة (2.5%):</span>
-                        <span id="valZakat" class="font-bold text-indigo-700">0.00 ج.م</span>
+
+                    <!-- إجمالي المصروفات -->
+                    <div class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm relative overflow-hidden">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] sm:text-xs font-bold text-slate-500">إجمالي المصروفات</p>
+                                <p id="valExpenses" class="text-base sm:text-xl font-black text-rose-600 mt-1 font-mono">0.00 ج.م</p>
+                            </div>
+                            <div class="p-2 sm:p-3 bg-rose-50 text-rose-600 rounded-xl border border-rose-100 text-lg">💸</div>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-slate-100 text-[10px] sm:text-[11px] text-slate-500">
+                            <span>مصروفات التشغيل والخرج</span>
+                        </div>
+                    </div>
+
+                    <!-- رأس المال والتقييم -->
+                    <div class="bg-white border border-slate-200 p-4 rounded-2xl shadow-sm relative overflow-hidden">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-[11px] sm:text-xs font-bold text-slate-500">رأس المال بالبضاعة</p>
+                                <p id="valCapital" class="text-base sm:text-xl font-black text-indigo-600 mt-1 font-mono">0.00 ج.م</p>
+                            </div>
+                            <div class="p-2 sm:p-3 bg-indigo-50 text-indigo-600 rounded-xl border border-indigo-100 text-lg">📦</div>
+                        </div>
+                        <div class="mt-2 pt-2 border-t border-slate-100 flex justify-between text-[10px] sm:text-[11px] text-slate-500">
+                            <span>الزكاة (2.5%):</span>
+                            <span id="valZakat" class="font-bold text-indigo-700">0.00</span>
+                        </div>
                     </div>
                 </div>
 
-            </div>
-
-            <!-- تفاصيل توزيع المبيعات -->
-            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                <h3 class="text-xs font-bold text-slate-700 mb-3 flex items-center gap-2">
-                    📊 توزيع المبيعات حسب الأنواع:
-                </h3>
-                <div class="grid grid-cols-3 gap-3 text-center">
-                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                        <span class="block text-[11px] text-slate-500 font-bold">مبيعات قطاعي</span>
-                        <span id="valRetail" class="block text-base font-extrabold text-slate-800 font-mono mt-1">0.00 ج.م</span>
-                    </div>
-                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                        <span class="block text-[11px] text-slate-500 font-bold">جملة ومزارع</span>
-                        <span id="valWholesale" class="block text-base font-extrabold text-slate-800 font-mono mt-1">0.00 ج.م</span>
-                    </div>
-                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
-                        <span class="block text-[11px] text-slate-500 font-bold">إلكتروني / أونلاين</span>
-                        <span id="valOnline" class="block text-base font-extrabold text-slate-800 font-mono mt-1">0.00 ج.م</span>
-                    </div>
-                </div>
-            </div>
-
-            <!-- الجداول التفصيلية -->
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- جدول الفواتير -->
-                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col">
-                    <h3 class="text-xs font-bold text-slate-700 mb-3 flex items-center justify-between">
-                        <span class="flex items-center gap-2">🛒 حركة أحدث الفواتير المسجلة</span>
-                        <span id="invoiceCount" class="bg-teal-50 text-teal-700 px-2 py-0.5 rounded-md text-[10px] font-bold">0 فاتورة</span>
+                <!-- تفاصيل توزيع المبيعات -->
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                    <h3 class="text-xs font-bold text-slate-700 mb-3 flex items-center gap-2">
+                        📊 توزيع المبيعات حسب القطاعات:
                     </h3>
-                    <div class="overflow-x-auto custom-scrollbar flex-grow max-h-72">
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="block text-[10px] sm:text-[11px] text-slate-500 font-bold">مبيعات قطاعي</span>
+                            <span id="valRetail" class="block text-xs sm:text-sm font-extrabold text-slate-800 font-mono mt-1">0.00 ج.م</span>
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="block text-[10px] sm:text-[11px] text-slate-500 font-bold">جملة ومزارع</span>
+                            <span id="valWholesale" class="block text-xs sm:text-sm font-extrabold text-slate-800 font-mono mt-1">0.00 ج.م</span>
+                        </div>
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100">
+                            <span class="block text-[10px] sm:text-[11px] text-slate-500 font-bold">أونلاين</span>
+                            <span id="valOnline" class="block text-xs sm:text-sm font-extrabold text-slate-800 font-mono mt-1">0.00 ج.م</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: الفواتير -->
+            <div id="tabView-invoices" class="tab-content hidden space-y-4">
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                    <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 mb-3">
+                        <h3 class="text-xs font-bold text-slate-700 flex items-center gap-2">
+                            🛒 حركة الفواتير والمبيعات المسجلة
+                        </h3>
+                        <input type="text" id="searchInvoices" onkeyup="filterInvoices()" placeholder="🔍 بحث باسم العميل أو رقم الفاتورة..." 
+                               class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-teal-500">
+                    </div>
+                    <div class="overflow-x-auto custom-scrollbar max-h-96">
                         <table class="w-full text-right text-xs">
-                            <thead class="bg-slate-50 text-slate-500 font-bold sticky top-0">
+                            <thead class="bg-slate-50 text-slate-500 font-bold sticky top-0 border-b border-slate-100">
                                 <tr>
-                                    <th class="p-2.5 rounded-r-lg">رقم الفاتورة</th>
+                                    <th class="p-2.5">رقم الفاتورة</th>
                                     <th class="p-2.5">العميل</th>
                                     <th class="p-2.5">طريقة الدفع</th>
-                                    <th class="p-2.5 rounded-l-lg">القيمة</th>
+                                    <th class="p-2.5">القيمة الإجمالية</th>
                                 </tr>
                             </thead>
                             <tbody id="invoicesTableBody" class="divide-y divide-slate-100 text-slate-700 font-medium">
@@ -203,20 +216,21 @@
                         </table>
                     </div>
                 </div>
+            </div>
 
-                <!-- جدول المصروفات -->
-                <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col">
-                    <h3 class="text-xs font-bold text-slate-700 mb-3 flex items-center justify-between">
-                        <span class="flex items-center gap-2">📑 سجل أحدث المصروفات والخرج</span>
-                        <span id="expenseCount" class="bg-rose-50 text-rose-700 px-2 py-0.5 rounded-md text-[10px] font-bold">0 بند</span>
+            <!-- TAB 3: المصروفات -->
+            <div id="tabView-expenses" class="tab-content hidden space-y-4">
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                    <h3 class="text-xs font-bold text-slate-700 mb-3 flex items-center gap-2">
+                        📑 سجل المصروفات والنثريات
                     </h3>
-                    <div class="overflow-x-auto custom-scrollbar flex-grow max-h-72">
+                    <div class="overflow-x-auto custom-scrollbar max-h-96">
                         <table class="w-full text-right text-xs">
-                            <thead class="bg-slate-50 text-slate-500 font-bold sticky top-0">
+                            <thead class="bg-slate-50 text-slate-500 font-bold sticky top-0 border-b border-slate-100">
                                 <tr>
-                                    <th class="p-2.5 rounded-r-lg">نوع المصروف</th>
+                                    <th class="p-2.5">نوع المصروف</th>
                                     <th class="p-2.5">المبلغ</th>
-                                    <th class="p-2.5 rounded-l-lg">ملاحظات</th>
+                                    <th class="p-2.5">الملاحظات</th>
                                 </tr>
                             </thead>
                             <tbody id="expensesTableBody" class="divide-y divide-slate-100 text-slate-700 font-medium">
@@ -227,31 +241,62 @@
                 </div>
             </div>
 
+            <!-- TAB 4: تقارير الأصناف بالنظام -->
+            <div id="tabView-items" class="tab-content hidden space-y-4">
+                <div class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+                    <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 mb-3">
+                        <h3 class="text-xs font-bold text-slate-700 flex items-center gap-2">
+                            📦 تقرير حركة المبيعات والنواقص بالأصناف
+                        </h3>
+                        <input type="text" id="searchItems" onkeyup="filterItems()" placeholder="🔍 بحث باسم الصنف..." 
+                               class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-700 focus:outline-none focus:border-teal-500">
+                    </div>
+                    <div class="overflow-x-auto custom-scrollbar max-h-96">
+                        <table class="w-full text-right text-xs">
+                            <thead class="bg-slate-50 text-slate-500 font-bold sticky top-0 border-b border-slate-100">
+                                <tr>
+                                    <th class="p-2.5">اسم الصنف / الدواء</th>
+                                    <th class="p-2.5">الكمية المباعة</th>
+                                    <th class="p-2.5">الرصيد المتبقي</th>
+                                    <th class="p-2.5">إجمالي المبيعات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="itemsTableBody" class="divide-y divide-slate-100 text-slate-700 font-medium">
+                                <tr><td colspan="4" class="text-center p-4 text-slate-400 italic">لا توجد بيانات أصناف معروضة حالياً</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
         </section>
 
         <!-- سجل التدفق -->
-        <section class="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm">
+        <section class="bg-white border border-slate-200 rounded-2xl p-3.5 shadow-sm">
             <h3 class="text-xs font-bold text-slate-600 mb-2 flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-teal-500"></span>
-                <span>سجل الأحداث والاتصال اللحظي:</span>
+                <span>سجل الاتصال اللحظي والتنبيهات:</span>
             </h3>
-            <div id="logsContainer" class="custom-scrollbar bg-slate-50 border border-slate-200 p-3 rounded-xl h-28 overflow-y-auto text-[11px] font-mono space-y-1.5 text-slate-600 shadow-inner">
+            <div id="logsContainer" class="custom-scrollbar bg-slate-50 border border-slate-200 p-2.5 rounded-xl h-24 overflow-y-auto text-[10px] sm:text-[11px] font-mono space-y-1 text-slate-600 shadow-inner">
                 <div class="text-slate-400 italic">* جاري التجهيز...</div>
             </div>
         </section>
 
     </main>
 
-    <footer class="text-center p-4 text-[11px] text-slate-500 border-t border-slate-200 bg-white mt-auto">
+    <footer class="text-center p-3 text-[10px] sm:text-[11px] text-slate-500 border-t border-slate-200 bg-white mt-auto">
         نظام الإشعارات والتقارير المالية الذكي والمؤمن محلياً للعيادات والصيدليات البيطرية.
     </footer>
 
-    <!-- Script الربط البرمجي السليم -->
+    <!-- Script الربط التفاعلي المطور -->
     <script>
         let ws;
         let html5QrCode = null;
         let autoRefreshTimer = null;
         let autoReconnectTimer = null;
+
+        let rawInvoicesData = [];
+        let rawItemsData = [];
 
         window.addEventListener('DOMContentLoaded', () => {
             const savedUri = localStorage.getItem('treasury_ws_uri');
@@ -261,6 +306,17 @@
                 connectToComputer();
             }
         });
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+
+            const view = document.getElementById(`tabView-${tabName}`);
+            const btn = document.getElementById(`tabBtn-${tabName}`);
+
+            if(view) view.classList.remove('hidden');
+            if(btn) btn.classList.add('active');
+        }
 
         function toggleScanner() {
             const container = document.getElementById('qrScannerContainer');
@@ -277,7 +333,7 @@
             html5QrCode = new Html5Qrcode("reader");
             html5QrCode.start(
                 { facingMode: "environment" },
-                { fps: 10, qrbox: { width: 220, height: 220 } },
+                { fps: 10, qrbox: { width: 200, height: 200 } },
                 (decodedText) => {
                     logMessage(`📸 تم التقاط الكود: ${decodedText}`);
                     document.getElementById('serverUri').value = decodedText;
@@ -285,8 +341,8 @@
                     document.getElementById('qrScannerContainer').classList.add('hidden');
                     connectToComputer();
                 },
-                (errorMessage) => {}
-            ).catch(err => {
+                () => {}
+            ).catch(() => {
                 logMessage("❌ تعذر فتح الكاميرا: تأكد من صلاحيات المتصفح.");
             });
         }
@@ -330,7 +386,7 @@
 
                     btn.disabled = false;
                     btn.innerHTML = "قطع الاتصال 🛑";
-                    btn.className = "w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-3 px-4 rounded-xl shadow-md transition-all active:scale-[0.98]";
+                    btn.className = "w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-2.5 px-4 rounded-xl shadow-md transition-all text-xs sm:text-sm";
                     btn.setAttribute("onclick", "disconnectFromComputer()");
 
                     requestDataRefresh();
@@ -340,8 +396,6 @@
                 ws.onmessage = function(event) {
                     try {
                         const data = JSON.parse(event.data);
-                        
-                        // معالجة نوع الرسالة بأمان
                         const msgType = data.Type || data.type;
 
                         if (msgType === "FULL_TREASURY_DATA") {
@@ -350,11 +404,10 @@
                             logMessage(`${data.Icon || '🔔'} [${data.Title || 'تنبيه'}]: ${data.Body || ''}`);
                             requestDataRefresh();
                         } else {
-                            // إذا وصلت البيانات ككائن مباشر بدون مغلف
                             renderFullTreasuryData({ Summary: data });
                         }
                     } catch (e) {
-                        logMessage("📥 نص الرسالة المستقبلة: " + event.data);
+                        logMessage("📥 وصل نص: " + event.data);
                     }
                 };
 
@@ -388,15 +441,13 @@
             const btn = document.getElementById('btnConnect');
             btn.disabled = false;
             btn.innerHTML = "<span>ربط الاتصال</span> 📡";
-            btn.className = "w-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold py-3 px-4 rounded-xl shadow-md shadow-teal-600/10 active:scale-[0.98] transition-all flex items-center justify-center gap-2";
+            btn.className = "w-full bg-teal-600 hover:bg-teal-700 text-white font-extrabold py-2.5 px-4 rounded-xl shadow-md transition-all text-xs sm:text-sm";
             btn.setAttribute("onclick", "connectToComputer()");
         }
 
         function startAutoRefresh() {
             stopAutoRefresh();
-            autoRefreshTimer = setInterval(() => {
-                requestDataRefresh();
-            }, 10000);
+            autoRefreshTimer = setInterval(() => { requestDataRefresh(); }, 10000);
         }
 
         function stopAutoRefresh() {
@@ -406,7 +457,7 @@
         function scheduleAutoReconnect() {
             clearTimeout(autoReconnectTimer);
             autoReconnectTimer = setTimeout(() => {
-                logMessage("🔄 جاري إعاده الاتصال التلقائي...");
+                logMessage("🔄 جاري إعادة الاتصال التلقائي...");
                 connectToComputer();
             }, 5000);
         }
@@ -417,7 +468,6 @@
             }
         }
 
-        // دالة تحويل وتنسيق القيم الماليّة الحسابية
         function parseMoney(val) {
             if (val === undefined || val === null) return "0.00 ج.م";
             if (typeof val === 'number') return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ج.م";
@@ -435,7 +485,7 @@
             return (num * 0.025).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ج.م";
         }
 
-        // عـرض وقراءة البيانات بالتفصيل
+        // عـرض وقراءة جميع البيانات بالتفصيل
         function renderFullTreasuryData(data) {
             if (!data) return;
             
@@ -458,34 +508,93 @@
 
             document.getElementById('lastUpdatedTime').innerText = `آخر تحديث حي: ${new Date().toLocaleTimeString('ar-EG')}`;
 
-            // جدول الفواتير
+            // 1. جدول الفواتير
+            rawInvoicesData = data.Invoices || summary.Invoices || [];
+            renderInvoicesTable(rawInvoicesData);
+
+            // 2. جدول المصروفات
+            const expenses = data.Expenses || summary.Expenses || [];
+            renderExpensesTable(expenses);
+
+            // 3. جدول تقارير الأصناف والنواقص
+            rawItemsData = data.ItemsReport || summary.ItemsReport || [];
+            renderItemsTable(rawItemsData);
+        }
+
+        function renderInvoicesTable(invoices) {
             const invBody = document.getElementById('invoicesTableBody');
-            const invoices = data.Invoices || summary.Invoices;
-            if (invoices && Array.isArray(invoices) && invoices.length > 0) {
-                document.getElementById('invoiceCount').innerText = `${invoices.length} فاتورة`;
+            document.getElementById('badgeInvoicesCount').innerText = invoices.length;
+
+            if (Array.isArray(invoices) && invoices.length > 0) {
                 invBody.innerHTML = invoices.map(inv => `
-                    <tr class="hover:bg-slate-50/80 transition-colors">
+                    <tr class="hover:bg-slate-50 transition-colors">
                         <td class="p-2.5 font-bold font-mono text-teal-700">${inv.InvoiceNo || inv.InvoiceId || '#'}</td>
-                        <td class="p-2.5">${inv.Customer || inv.CustomerName || 'عميل نقدي'}</td>
+                        <td class="p-2.5 font-bold">${inv.Customer || inv.CustomerName || 'عميل نقدي'}</td>
                         <td class="p-2.5"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px]">${inv.PaymentMethod || 'كاش'}</span></td>
                         <td class="p-2.5 font-bold font-mono text-slate-800">${parseMoney(inv.Amount || inv.TotalAmount)}</td>
                     </tr>
                 `).join('');
+            } else {
+                invBody.innerHTML = `<tr><td colspan="4" class="text-center p-4 text-slate-400 italic">لا توجد فواتير معروضة حالياً</td></tr>`;
             }
+        }
 
-            // جدول المصروفات
+        function renderExpensesTable(expenses) {
             const expBody = document.getElementById('expensesTableBody');
-            const expenses = data.Expenses || summary.Expenses;
-            if (expenses && Array.isArray(expenses) && expenses.length > 0) {
-                document.getElementById('expenseCount').innerText = `${expenses.length} بند`;
+            document.getElementById('badgeExpensesCount').innerText = expenses.length;
+
+            if (Array.isArray(expenses) && expenses.length > 0) {
                 expBody.innerHTML = expenses.map(exp => `
-                    <tr class="hover:bg-slate-50/80 transition-colors">
+                    <tr class="hover:bg-slate-50 transition-colors">
                         <td class="p-2.5 font-bold text-rose-700">${exp.Type || exp.ExpenseType || 'عام'}</td>
                         <td class="p-2.5 font-bold font-mono text-slate-800">${parseMoney(exp.Amount)}</td>
-                        <td class="p-2.5 text-slate-500 text-[11px] truncate max-w-[120px]">${exp.Notes || exp.Note || '-'}</td>
+                        <td class="p-2.5 text-slate-500 text-[11px]">${exp.Notes || exp.Note || '-'}</td>
                     </tr>
                 `).join('');
+            } else {
+                expBody.innerHTML = `<tr><td colspan="3" class="text-center p-4 text-slate-400 italic">لا توجد مصروفات مسجلة حالياً</td></tr>`;
             }
+        }
+
+        function renderItemsTable(items) {
+            const itemsBody = document.getElementById('itemsTableBody');
+            document.getElementById('badgeItemsCount').innerText = items.length;
+
+            if (Array.isArray(items) && items.length > 0) {
+                itemsBody.innerHTML = items.map(item => {
+                    const stock = item.StockQty ?? item.Stock ?? 0;
+                    const isLow = stock <= 5;
+                    return `
+                    <tr class="hover:bg-slate-50 transition-colors">
+                        <td class="p-2.5 font-bold text-slate-800">${item.ItemName || item.Name || 'صنف غير معروف'}</td>
+                        <td class="p-2.5 font-mono text-indigo-600 font-bold">${item.SoldQty || item.Qty || 0}</td>
+                        <td class="p-2.5 font-mono font-bold">
+                            <span class="${isLow ? 'bg-rose-100 text-rose-700 px-2 py-0.5 rounded' : 'text-slate-700'}">${stock}</span>
+                        </td>
+                        <td class="p-2.5 font-bold font-mono text-teal-700">${parseMoney(item.TotalSales || item.Amount)}</td>
+                    </tr>
+                    `;
+                }).join('');
+            } else {
+                itemsBody.innerHTML = `<tr><td colspan="4" class="text-center p-4 text-slate-400 italic">لا توجد بيانات أصناف معروضة حالياً</td></tr>`;
+            }
+        }
+
+        function filterInvoices() {
+            const query = document.getElementById('searchInvoices').value.toLowerCase();
+            const filtered = rawInvoicesData.filter(i => 
+                (i.Customer || i.CustomerName || '').toLowerCase().includes(query) ||
+                (i.InvoiceNo || i.InvoiceId || '').toString().toLowerCase().includes(query)
+            );
+            renderInvoicesTable(filtered);
+        }
+
+        function filterItems() {
+            const query = document.getElementById('searchItems').value.toLowerCase();
+            const filtered = rawItemsData.filter(i => 
+                (i.ItemName || i.Name || '').toLowerCase().includes(query)
+            );
+            renderItemsTable(filtered);
         }
 
         function updateStatusBadge(isConnected, text) {
@@ -495,11 +604,11 @@
             
             textEl.innerText = text;
             if (isConnected) {
-                badge.className = "flex items-center gap-2.5 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-200 transition-all duration-300 shadow-sm";
+                badge.className = "flex items-center justify-center gap-2 bg-emerald-50 px-3.5 py-1.5 rounded-full border border-emerald-200 transition-all duration-300 shadow-sm w-full sm:w-auto";
                 dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse";
                 textEl.className = "text-xs font-bold text-emerald-700";
             } else {
-                badge.className = "flex items-center gap-2.5 bg-slate-50 px-4 py-2 rounded-full border border-rose-200 transition-all duration-300 shadow-sm";
+                badge.className = "flex items-center justify-center gap-2 bg-slate-50 px-3.5 py-1.5 rounded-full border border-rose-200 transition-all duration-300 shadow-sm w-full sm:w-auto";
                 dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)] animate-pulse";
                 textEl.className = "text-xs font-bold text-rose-600";
             }
@@ -508,7 +617,7 @@
         function logMessage(msg) {
             const container = document.getElementById('logsContainer');
             const time = new Date().toLocaleTimeString('ar-EG');
-            container.innerHTML += `<div class="border-b border-slate-100 pb-1 text-slate-600"><span class="text-teal-600 font-bold font-mono">[${time}]</span> ${msg}</div>`;
+            container.innerHTML += `<div class="border-b border-slate-100 pb-0.5 text-slate-600"><span class="text-teal-600 font-bold font-mono">[${time}]</span> ${msg}</div>`;
             container.scrollTop = container.scrollHeight;
         }
     </script>
