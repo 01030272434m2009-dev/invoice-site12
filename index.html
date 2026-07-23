@@ -180,7 +180,7 @@
                 <h3 class="text-xs font-bold text-slate-700 mb-3 flex items-center gap-2">
                     📊 توزيع المبيعات حسب الأنواع:
                 </h3>
-                <div class="grid grid-cols-3 gap-3 text-center">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-100">
                         <span class="block text-[11px] text-slate-500 font-bold">مبيعات قطاعي</span>
                         <span id="valRetail" class="block text-base font-extrabold text-slate-800 font-mono mt-1">0.00 ج.م</span>
@@ -196,7 +196,7 @@
                 </div>
             </div>
 
-            <!-- شاشة عرض تقرير الحركات الدورية المسحوبة (يومي/أسبوعي/سنوي) -->
+            <!-- شاشة عرض تقرير الحركات الدورية المسحوبة -->
             <div id="periodicSection" class="hidden bg-white border border-amber-200 rounded-2xl p-5 shadow-sm">
                 <h3 class="text-xs font-bold text-amber-800 mb-3 flex items-center justify-between">
                     <span>📊 ملخص الحركات الدورية (اليومية / الأسبوعية / السنوية)</span>
@@ -276,7 +276,7 @@
 
             <!-- تبويبات حركة المبيعات -->
             <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between border-b border-slate-100 pb-3 mb-4 gap-2">
                     <h3 class="text-xs font-bold text-slate-700">📈 تقارير التحليل والتتبع الزمني:</h3>
                     <div class="flex gap-1 bg-slate-100 p-1 rounded-xl">
                         <button onclick="switchTab('daily')" id="btnTabDaily" class="tab-btn active text-xs font-bold px-3 py-1.5 rounded-lg transition-all">الحركة اليومية</button>
@@ -368,12 +368,12 @@
 
             <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-xs font-bold">
                 <span>إجمالي الفاتورة: <span id="modalTotalAmount" class="text-teal-600 font-mono text-sm font-black">0.00</span> ج.م</span>
-                <button onclick="closeInvoiceModal()" class="bg-slate-100 text-slate-700 px-4 py-2 rounded-xl border border-slate-200">إغلاق</button>
+                <button onclick="closeInvoiceModal()" class="bg-slate-100 text-slate-700 px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-200">إغلاق</button>
             </div>
         </div>
     </div>
 
-    <!-- 🌟 النافذة المنبثقة الجديدة والمطورة: كروت الأصناف للموبايل 🌟 -->
+    <!-- 🌟 النافذة المنبثقة العامة: كروت الأصناف للموبايل 🌟 -->
     <div id="itemsModal" class="hidden fixed inset-0 bg-slate-900/70 backdrop-blur-md z-50 flex items-center justify-center p-2 sm:p-4">
         <div class="bg-slate-50 rounded-3xl max-w-5xl w-full h-[95vh] p-4 sm:p-6 shadow-2xl border border-slate-200 relative flex flex-col overflow-hidden">
             
@@ -416,12 +416,12 @@
                 </div>
             </div>
 
-            <!-- الحاوية المخصصة لكروت الأصناف (Scrollable) -->
+            <!-- الحاوية المخصصة لكروت الأصناف -->
             <div id="mobileCardsContainer" class="custom-scrollbar flex-grow overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 p-1">
                 <!-- يتم توليد الكروت ديناميكياً هنا -->
             </div>
 
-            <!-- شريط التنقل بين الصفحات (Pagination) -->
+            <!-- شريط التنقل بين الصفحات -->
             <div class="pt-3 border-t border-slate-200 flex justify-between items-center bg-white p-3 rounded-2xl border border-slate-200 mt-2">
                 <button id="btnMobilePrevPage" onclick="changeMobilePage(-1)" class="bg-indigo-50 text-indigo-700 hover:bg-indigo-100 font-bold px-4 py-2 rounded-xl text-xs transition-all disabled:opacity-40">
                     ➡️ الصفحة السابقة
@@ -434,7 +434,7 @@
         </div>
     </div>
 
-    <!-- 🌟 النافذة المنبثقة الفرعية: تفاصيل الصنف المحددة من الكارت 🌟 -->
+    <!-- 🌟 النافذة المنبثقة الفرعية: تفاصيل الصنف المحدد من الكارت 🌟 -->
     <div id="itemDetailModal" class="hidden fixed inset-0 bg-slate-900/80 backdrop-blur-md z-[60] flex items-center justify-center p-3">
         <div class="bg-white rounded-3xl max-w-lg w-full p-5 shadow-2xl border border-slate-100 relative max-h-[90vh] overflow-y-auto custom-scrollbar">
             <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-3">
@@ -445,7 +445,7 @@
             </div>
 
             <div id="detailModalBody" class="space-y-3 text-xs">
-                <!-- سيتم تعبئتها ديناميكياً -->
+                <!-- تعبئة تفاصيل الصنف هنا ديناميكياً -->
             </div>
 
             <div class="pt-4 border-t border-slate-100 mt-4 text-left">
@@ -458,7 +458,7 @@
         نظام الإشعارات والتقارير المالية الذكي والمؤمن محلياً للعيادات والصيدليات البيطرية.
     </footer>
 
-    <!-- البرمجة الذكية بالكامل مضافاً إليها محرك الأصناف والكروت -->
+    <!-- البرمجة الذكية بالكامل -->
     <script>
         let ws;
         let html5QrCode = null;
@@ -467,12 +467,15 @@
         let activeTab = 'daily';
         let cachedSyncData = null;
 
-        // --- متغيراة ومستودعات شاشة الأصناف للـ Mobile Modal ---
+        // --- مستودعات شاشة الأصناف للـ Modal ---
         let rawItemsList = [];
         let filteredItemsList = [];
         let mobileCurrentPage = 1;
         const mobileItemsPerPage = 12;
         let showOnlyZeroMode = false;
+        
+        // ذاكرة التخزين المؤقت للروابط والتفاصيل بدون مشاكل ترميز
+        window.mobileItemCache = [];
 
         window.addEventListener('DOMContentLoaded', () => {
             const savedUri = localStorage.getItem('treasury_ws_uri');
@@ -706,7 +709,7 @@
 
         function renderAllItemsData(data) {
             if (!data || !data.Items) return;
-            logMessage(`✅ تم استقبال ${data.TotalCount} صنف من الخزنة.`);
+            logMessage(`✅ تم استقبال ${data.TotalCount || data.Items.length} صنف من الخزنة.`);
             
             rawItemsList = data.Items.map(i => ({
                 Name: i.Name || i.ItemName || 'صنف بدون اسم',
@@ -733,7 +736,7 @@
                 </tr>
             `).join('');
 
-            // تحديث قائمة المحافظ والمخازن في فلتر الموبايل
+            // تحديث قائمة المحافظ والمخازن في الفلتر
             populateWarehouseDropdown();
             applyMobileItemFilters();
         }
@@ -776,7 +779,7 @@
                 itemsBody.innerHTML = data.Items.map(item => `
                     <tr>
                         <td class="p-2 font-bold text-slate-800">${item.Name}</td>
-                        <td class="p-2 font-mono">${item.Qty} ${item.Unit}</td>
+                        <td class="p-2 font-mono">${item.Qty} ${item.Unit || ''}</td>
                         <td class="p-2 font-mono text-teal-700">${item.Price} ج.م</td>
                         <td class="p-2 font-bold font-mono text-slate-800">${item.Total} ج.م</td>
                     </tr>
@@ -885,7 +888,7 @@
         }
 
         // =========================================================================
-        //  🌟 محرك نافذة الموبايل المنبثقة لكروت الأصناف (Mobile Items Modal) 🌟
+        //  🌟 محرك كروت الأصناف المطور (Mobile Items Modal System) 🌟
         // =========================================================================
 
         function openItemsModal() {
@@ -932,17 +935,14 @@
             const selectedWh = document.getElementById('mobileWarehouseFilter').value;
 
             filteredItemsList = rawItemsList.filter(item => {
-                // تصفية المخزن
                 if (selectedWh !== 'ALL' && item.Warehouse !== selectedWh) return false;
                 
-                // تصفية الأصناف الصفرية
                 if (showOnlyZeroMode) {
                     if (item.Quantity !== 0) return false;
                 } else {
                     if (item.Quantity <= 0) return false;
                 }
 
-                // تصفية البحث الذكي
                 if (query) {
                     const matchName = item.Name.toLowerCase().includes(query);
                     const matchCode = item.Code.toLowerCase().includes(query);
@@ -954,7 +954,6 @@
                 return true;
             });
 
-            // ترتيب الأبجدي للأصناف
             filteredItemsList.sort((a, b) => a.Name.localeCompare(b.Name, 'ar'));
 
             mobileCurrentPage = 1;
@@ -989,7 +988,10 @@
             const startIndex = (mobileCurrentPage - 1) * mobileItemsPerPage;
             const pageItems = filteredItemsList.slice(startIndex, startIndex + mobileItemsPerPage);
 
-            pageItems.forEach(item => {
+            // حفظ المجموعة الحالية بالذاكرة المباشرة لتفادي خطأ JSON Parsing
+            window.mobileItemCache = pageItems;
+
+            pageItems.forEach((item, idx) => {
                 const isZero = item.Quantity === 0;
                 const isAlert = item.Quantity <= item.MinQty && !isZero;
 
@@ -1032,7 +1034,7 @@
                             </div>
                         </div>
 
-                        <button onclick="openItemDetailModal('${encodeURIComponent(JSON.stringify(item))}')" 
+                        <button onclick="openItemDetailModalByIndex(${idx})" 
                                 class="mt-3 w-full bg-slate-900 hover:bg-indigo-600 text-white font-extrabold text-[11px] py-2 rounded-xl transition-all shadow-sm flex items-center justify-center gap-1">
                             <span>📂 التفاصيل الكاملة</span>
                         </button>
@@ -1048,8 +1050,10 @@
             document.getElementById('mobileCardsContainer').scrollTop = 0;
         }
 
-        function openItemDetailModal(encodedItem) {
-            const item = JSON.parse(decodeURIComponent(encodedItem));
+        function openItemDetailModalByIndex(index) {
+            const item = window.mobileItemCache[index];
+            if(!item) return;
+
             document.getElementById('detailItemTitle').innerText = `📋 تفاصيل الصنف: ${item.Name}`;
             
             const body = document.getElementById('detailModalBody');
