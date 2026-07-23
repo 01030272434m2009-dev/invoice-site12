@@ -89,10 +89,22 @@
                     </h2>
                     <p class="text-xs text-slate-500 mt-0.5" id="lastUpdatedTime">آخر تحديث: بانتظار سحب البيانات...</p>
                 </div>
-                <button onclick="requestDataRefresh()" 
-                        class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-200 active:scale-[0.95] transition-all flex items-center justify-center gap-2 shadow-sm">
-                    🔄 سحب وتحديث فوري للبيانات
-                </button>
+
+                <!-- 🌟 الأزرار الإضافية لسحب البيانات المحددة إلى جانب الأزرار الحالية 🌟 -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="requestDataRefresh()" 
+                            class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-2 rounded-xl border border-slate-200 active:scale-[0.95] transition-all flex items-center justify-center gap-1.5 shadow-sm">
+                        🔄 تحديث الخزنة
+                    </button>
+                    <button onclick="fetchAllItems()" 
+                            class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-bold px-3 py-2 rounded-xl border border-indigo-200 active:scale-[0.95] transition-all flex items-center justify-center gap-1.5 shadow-sm">
+                        📦 سحب كل الأصناف
+                    </button>
+                    <button onclick="fetchTransactions()" 
+                            class="bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold px-3 py-2 rounded-xl border border-amber-200 active:scale-[0.95] transition-all flex items-center justify-center gap-1.5 shadow-sm">
+                        📊 سحب تقرير الحركات
+                    </button>
+                </div>
             </div>
 
             <!-- شبكة كروت الملخص المالي الرئيسية -->
@@ -180,6 +192,34 @@
                 </div>
             </div>
 
+            <!-- 🌟 شاشة عرض تقرير الحركات الدورية المسحوبة (يومي/أسبوعي/سنوي) 🌟 -->
+            <div id="periodicSection" class="hidden bg-white border border-amber-200 rounded-2xl p-5 shadow-sm">
+                <h3 class="text-xs font-bold text-amber-800 mb-3 flex items-center justify-between">
+                    <span>📊 ملخص الحركات الدورية (اليومية / الأسبوعية / السنوية)</span>
+                    <button onclick="document.getElementById('periodicSection').classList.add('hidden')" class="text-slate-400 hover:text-rose-500 font-bold text-xs">إخلاء ✕</button>
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                    <div class="bg-amber-50/50 border border-amber-100 p-4 rounded-xl">
+                        <p class="text-xs font-extrabold text-amber-900 mb-2">📅 الحركة اليومية</p>
+                        <p class="text-xs text-slate-600">المبيعات: <b id="dailySales" class="text-slate-800">0.00</b></p>
+                        <p class="text-xs text-slate-600">الأرباح: <b id="dailyProfit" class="text-teal-600">0.00</b></p>
+                        <p class="text-xs text-slate-600">المصروفات: <b id="dailyExp" class="text-rose-600">0.00</b></p>
+                    </div>
+                    <div class="bg-amber-50/50 border border-amber-100 p-4 rounded-xl">
+                        <p class="text-xs font-extrabold text-amber-900 mb-2">📆 الملخص الأسبوعي</p>
+                        <p class="text-xs text-slate-600">المبيعات: <b id="weeklySales" class="text-slate-800">0.00</b></p>
+                        <p class="text-xs text-slate-600">الأرباح: <b id="weeklyProfit" class="text-teal-600">0.00</b></p>
+                        <p class="text-xs text-slate-600">المصروفات: <b id="weeklyExp" class="text-rose-600">0.00</b></p>
+                    </div>
+                    <div class="bg-amber-50/50 border border-amber-100 p-4 rounded-xl">
+                        <p class="text-xs font-extrabold text-amber-900 mb-2">🗓️ الملخص السنوي</p>
+                        <p class="text-xs text-slate-600">المبيعات: <b id="yearlySales" class="text-slate-800">0.00</b></p>
+                        <p class="text-xs text-slate-600">الأرباح: <b id="yearlyProfit" class="text-teal-600">0.00</b></p>
+                        <p class="text-xs text-slate-600">المصروفات: <b id="yearlyExp" class="text-rose-600">0.00</b></p>
+                    </div>
+                </div>
+            </div>
+
             <!-- الجداول التفصيلية -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <!-- جدول الفواتير الكاملة -->
@@ -195,11 +235,12 @@
                                     <th class="p-2.5 rounded-r-lg">رقم الفاتورة</th>
                                     <th class="p-2.5">العميل</th>
                                     <th class="p-2.5">طريقة الدفع</th>
-                                    <th class="p-2.5 rounded-l-lg">القيمة</th>
+                                    <th class="p-2.5">القيمة</th>
+                                    <th class="p-2.5 rounded-l-lg text-center">عرض</th>
                                 </tr>
                             </thead>
                             <tbody id="invoicesTableBody" class="divide-y divide-slate-100 text-slate-700 font-medium">
-                                <tr><td colspan="4" class="text-center p-4 text-slate-400 italic">لا توجد فواتير معروضة حالياً</td></tr>
+                                <tr><td colspan="5" class="text-center p-4 text-slate-400 italic">لا توجد فواتير معروضة حالياً</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -217,11 +258,12 @@
                                 <tr>
                                     <th class="p-2.5 rounded-r-lg">اسم الصنف</th>
                                     <th class="p-2.5">سعر البيع</th>
+                                    <th class="p-2.5">المخزن</th>
                                     <th class="p-2.5 rounded-l-lg">الكمية المتاحة</th>
                                 </tr>
                             </thead>
                             <tbody id="itemsTableBody" class="divide-y divide-slate-100 text-slate-700 font-medium">
-                                <tr><td colspan="3" class="text-center p-4 text-slate-400 italic">لا توجد أصناف معروضة حالياً</td></tr>
+                                <tr><td colspan="4" class="text-center p-4 text-slate-400 italic">لا توجد أصناف معروضة حالياً</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -290,6 +332,48 @@
 
     </main>
 
+    <!-- 🌟 نافذة منبثقة (Modal) لعرض تفاصيل الفاتورة الكاملة 🌟 -->
+    <div id="invoiceModal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 relative max-h-[90vh] flex flex-col">
+            <div class="flex justify-between items-center border-b border-slate-100 pb-3 mb-4">
+                <h3 class="text-sm font-bold text-slate-800 flex items-center gap-2">
+                    <span>🧾 تفاصيل الفاتورة رقم:</span>
+                    <span id="modalInvoiceNo" class="text-teal-600 font-mono">-</span>
+                </h3>
+                <button onclick="closeInvoiceModal()" class="text-slate-400 hover:text-rose-500 font-bold text-lg">✕</button>
+            </div>
+
+            <!-- معلومات الفاتورة -->
+            <div id="modalHeaderInfo" class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl text-xs mb-4">
+                <div>العميل: <b id="modalCustomer" class="text-slate-800 font-semibold block">-</b></div>
+                <div>الهاتف: <b id="modalPhone" class="text-slate-800 font-semibold block">-</b></div>
+                <div>طريقة الدفع: <b id="modalPayMethod" class="text-slate-800 font-semibold block">-</b></div>
+            </div>
+
+            <!-- جدول الأصناف بالفاتورة -->
+            <div class="overflow-y-auto custom-scrollbar flex-grow mb-4">
+                <table class="w-full text-right text-xs">
+                    <thead class="bg-slate-100 text-slate-600 font-bold sticky top-0">
+                        <tr>
+                            <th class="p-2">الصنف</th>
+                            <th class="p-2">الكمية</th>
+                            <th class="p-2">السعر</th>
+                            <th class="p-2">الإجمالي</th>
+                        </tr>
+                    </thead>
+                    <tbody id="modalInvoiceItems" class="divide-y divide-slate-100 text-slate-700">
+                        <tr><td colspan="4" class="text-center p-4 text-slate-400">جاري سحب الأصناف...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex justify-between items-center text-xs font-bold">
+                <span>إجمالي الفاتورة: <span id="modalTotalAmount" class="text-teal-600 font-mono text-sm font-black">0.00</span> ج.م</span>
+                <button onclick="closeInvoiceModal()" class="bg-slate-100 text-slate-700 px-4 py-2 rounded-xl border border-slate-200">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
     <footer class="text-center p-4 text-[11px] text-slate-500 border-t border-slate-200 bg-white mt-auto">
         نظام الإشعارات والتقارير المالية الذكي والمؤمن محلياً للعيادات والصيدليات البيطرية.
     </footer>
@@ -311,6 +395,35 @@
                 connectToComputer();
             }
         });
+
+        function logMessage(msg) {
+            const container = document.getElementById('logsContainer');
+            if (container) {
+                const time = new Date().toLocaleTimeString('ar-EG');
+                const div = document.createElement('div');
+                div.className = "flex items-start gap-2";
+                div.innerHTML = `<span class="text-slate-400 font-mono text-[10px]">${time}</span> <span>${msg}</span>`;
+                container.appendChild(div);
+                container.scrollTop = container.scrollHeight;
+            }
+        }
+
+        function updateStatusBadge(isConnected, text) {
+            const badge = document.getElementById('statusBadge');
+            const dot = document.getElementById('statusDot');
+            const txt = document.getElementById('statusText');
+
+            if (isConnected) {
+                badge.className = "flex items-center gap-2.5 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-200 transition-all duration-300 shadow-sm";
+                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse";
+                txt.className = "text-xs font-bold text-emerald-700";
+            } else {
+                badge.className = "flex items-center gap-2.5 bg-slate-50 px-4 py-2 rounded-full border border-rose-200 transition-all duration-300 shadow-sm";
+                dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)] animate-pulse";
+                txt.className = "text-xs font-bold text-rose-600";
+            }
+            txt.innerText = text;
+        }
 
         function toggleScanner() {
             const container = document.getElementById('qrScannerContainer');
@@ -395,6 +508,12 @@
                             renderFullSystemSyncData(data.Data);
                         } else if (data.Type === "FULL_TREASURY_DATA") {
                             renderFullTreasuryData(data);
+                        } else if (data.Type === "ALL_ITEMS_DATA") {
+                            renderAllItemsData(data);
+                        } else if (data.Type === "PERIODIC_TRANSACTIONS") {
+                            renderPeriodicTransactions(data);
+                        } else if (data.Type === "INVOICE_FULL_DETAILS") {
+                            renderInvoiceFullDetails(data);
                         } else if (data.Type === "NOTIFICATION") {
                             logMessage(`${data.Icon || '🔔'} [${data.Title}]: ${data.Body}`);
                             requestDataRefresh();
@@ -458,10 +577,111 @@
             }, 5000);
         }
 
+        // ==========================================
+        //  🌟 أوامر السحب الجديدة للـ Backend 🌟
+        // ==========================================
+
         function requestDataRefresh() {
             if (ws && ws.readyState === WebSocket.OPEN) {
                 ws.send("get_full_data");
+                logMessage("🔄 طلب تحديث الخزنة والبيانات المالية...");
             }
+        }
+
+        function fetchAllItems() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send("get_all_items");
+                logMessage("📦 طلب سحب الاصناف بالكامل...");
+            }
+        }
+
+        function fetchTransactions() {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send("get_transactions");
+                logMessage("📊 طلب سحب الحركات (اليومية/الأسبوعية/السنوية)...");
+            }
+        }
+
+        function fetchInvoiceDetails(invId) {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                ws.send(`get_invoice_details:${invId}`);
+                logMessage(`🧾 طلب تفاصيل الفاتورة رقم #${invId}`);
+                document.getElementById('invoiceModal').classList.remove('hidden');
+                document.getElementById('modalInvoiceNo').innerText = `#${invId}`;
+                document.getElementById('modalInvoiceItems').innerHTML = `<tr><td colspan="4" class="text-center p-4 text-slate-400">جاري سحب الأصناف...</td></tr>`;
+            }
+        }
+
+        // ==========================================
+        //  🌟 دوال معالجة وتصيير البيانات المستقبلة 🌟
+        // ==========================================
+
+        function renderAllItemsData(data) {
+            if (!data || !data.Items) return;
+            logMessage(`✅ تم استقبال ${data.TotalCount} صنف من الخزنة.`);
+            document.getElementById('itemsCount').innerText = `${data.TotalCount} صنف`;
+            
+            const itemBody = document.getElementById('itemsTableBody');
+            itemBody.innerHTML = data.Items.map(item => `
+                <tr class="hover:bg-slate-50/80 transition-colors">
+                    <td class="p-2.5 font-bold text-slate-800">${item.Name || '-'}</td>
+                    <td class="p-2.5 font-bold font-mono text-teal-700">${item.SellRetail || 0} ج.م</td>
+                    <td class="p-2.5 text-slate-500">${item.Warehouse || 'الرئيسي'}</td>
+                    <td class="p-2.5 font-mono font-bold text-indigo-600">${item.Quantity || 0}</td>
+                </tr>
+            `).join('');
+        }
+
+        function renderPeriodicTransactions(data) {
+            if (!data) return;
+            logMessage("✅ تم استقبال تقرير الحركات الدورية.");
+            document.getElementById('periodicSection').classList.remove('hidden');
+
+            if(data.Daily) {
+                document.getElementById('dailySales').innerText = data.Daily.Sales || "0.00";
+                document.getElementById('dailyProfit').innerText = data.Daily.Profit || "0.00";
+                document.getElementById('dailyExp').innerText = data.Daily.Expenses || "0.00";
+            }
+            if(data.Weekly) {
+                document.getElementById('weeklySales').innerText = data.Weekly.Sales || "0.00";
+                document.getElementById('weeklyProfit').innerText = data.Weekly.Profit || "0.00";
+                document.getElementById('weeklyExp').innerText = data.Weekly.Expenses || "0.00";
+            }
+            if(data.Yearly) {
+                document.getElementById('yearlySales').innerText = data.Yearly.Sales || "0.00";
+                document.getElementById('yearlyProfit').innerText = data.Yearly.Profit || "0.00";
+                document.getElementById('yearlyExp').innerText = data.Yearly.Expenses || "0.00";
+            }
+        }
+
+        function renderInvoiceFullDetails(data) {
+            if (!data) return;
+            logMessage("✅ تم استقبال بنود الفاتورة بالكامل.");
+
+            if (data.Header) {
+                document.getElementById('modalCustomer').innerText = data.Header.Customer || 'عميل نقدي';
+                document.getElementById('modalPhone').innerText = data.Header.Phone || '-';
+                document.getElementById('modalPayMethod').innerText = data.Header.PaymentMethod || 'كاش';
+                document.getElementById('modalTotalAmount').innerText = data.Header.TotalAmount || '0.00';
+            }
+
+            const itemsBody = document.getElementById('modalInvoiceItems');
+            if (data.Items && data.Items.length > 0) {
+                itemsBody.innerHTML = data.Items.map(item => `
+                    <tr>
+                        <td class="p-2 font-bold text-slate-800">${item.Name}</td>
+                        <td class="p-2 font-mono">${item.Qty} ${item.Unit}</td>
+                        <td class="p-2 font-mono text-teal-700">${item.Price} ج.م</td>
+                        <td class="p-2 font-bold font-mono text-slate-800">${item.Total} ج.م</td>
+                    </tr>
+                `).join('');
+            } else {
+                itemsBody.innerHTML = `<tr><td colspan="4" class="text-center p-4 text-slate-400">لا توجد بنود بهذه الفاتورة</td></tr>`;
+            }
+        }
+
+        function closeInvoiceModal() {
+            document.getElementById('invoiceModal').classList.add('hidden');
         }
 
         // معالجة باقة مزامنة النظام الشاملة (FULL_SYSTEM_SYNC)
@@ -469,7 +689,6 @@
             if (!data) return;
             cachedSyncData = data;
 
-            // 1️⃣ تحديث كروت الملاءة والمالية
             if (data.Treasury) {
                 const t = data.Treasury;
                 document.getElementById('valSales').innerText = (t.TotalSales || 0).toLocaleString('ar-EG') + " ج.م";
@@ -480,7 +699,6 @@
                 document.getElementById('valCOGS').innerText = ((t.TotalSales || 0) - (t.TotalProfit || 0)).toLocaleString('ar-EG') + " ج.م";
             }
 
-            // 2️⃣ جدول الفواتير التاريخي
             if (data.InvoicesHistory) {
                 document.getElementById('invoiceCount').innerText = `${data.InvoicesHistory.length} فاتورة`;
                 const invBody = document.getElementById('invoicesTableBody');
@@ -490,11 +708,11 @@
                         <td class="p-2.5">${inv.CustomerName || inv.Customer || 'عميل نقدي'}</td>
                         <td class="p-2.5"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px]">${inv.PaymentMethod || 'كاش'}</span></td>
                         <td class="p-2.5 font-bold font-mono text-slate-800">${(inv.TotalAmount || 0).toLocaleString()} ج.م</td>
+                        <td class="p-2.5 text-center"><button onclick="fetchInvoiceDetails(${inv.Id})" class="bg-teal-50 text-teal-600 hover:bg-teal-100 px-2 py-1 rounded text-[10px] font-bold">عرض 🧾</button></td>
                     </tr>
                 `).join('');
             }
 
-            // 3️⃣ جدول كروت وتفاصيل الأصناف
             if (data.ItemsCatalog) {
                 document.getElementById('itemsCount').innerText = `${data.ItemsCatalog.length} صنف`;
                 const itemBody = document.getElementById('itemsTableBody');
@@ -502,12 +720,12 @@
                     <tr class="hover:bg-slate-50/80 transition-colors">
                         <td class="p-2.5 font-bold text-slate-800">${item.ItemName || item.Name || '-'}</td>
                         <td class="p-2.5 font-bold font-mono text-teal-700">${(item.SellPrice || item.Price || 0).toLocaleString()} ج.م</td>
+                        <td class="p-2.5 text-slate-500">${item.Warehouse || 'الرئيسي'}</td>
                         <td class="p-2.5 font-mono font-bold text-indigo-600">${item.Quantity || item.Qty || 0}</td>
                     </tr>
                 `).join('');
             }
 
-            // تحديث جدول التبويب الحالي
             renderTabContent();
             document.getElementById('lastUpdatedTime').innerText = `آخر تحديث حي: ${new Date().toLocaleTimeString('ar-EG')}`;
         }
@@ -539,6 +757,7 @@
                         <td class="p-2.5">${inv.Customer || 'عميل نقدي'}</td>
                         <td class="p-2.5"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px]">${inv.PaymentMethod || 'كاش'}</span></td>
                         <td class="p-2.5 font-bold font-mono text-slate-800">${inv.Amount} ج.م</td>
+                        <td class="p-2.5 text-center"><button onclick="fetchInvoiceDetails(${inv.Id})" class="bg-teal-50 text-teal-600 hover:bg-teal-100 px-2 py-1 rounded text-[10px] font-bold">عرض 🧾</button></td>
                     </tr>
                 `).join('');
             }
@@ -596,36 +815,6 @@
                 body.innerHTML = list.length === 0 ? `<tr><td colspan="4" class="text-center p-4 text-slate-400">لا توجد بيانات سنوية</td></tr>` :
                     list.map(row => `<tr><td class="p-2.5 font-mono font-bold text-indigo-700">${row.YearKey}</td><td class="p-2.5 font-mono">${row.TotalInvoices}</td><td class="p-2.5 font-bold font-mono">${(row.YearlySales || 0).toLocaleString()} ج.م</td><td class="p-2.5 font-bold font-mono text-teal-600">${(row.YearlyProfit || 0).toLocaleString()} ج.م</td></tr>`).join('');
             }
-            else if (activeTab === 'details') {
-                head.innerHTML = `<tr><th class="p-2.5 rounded-r-lg">رقم الفاتورة</th><th class="p-2.5">الصنف</th><th class="p-2.5">الكمية</th><th class="p-2.5 rounded-l-lg">الإجمالي</th></tr>`;
-                const list = cachedSyncData.InvoiceDetails || [];
-                body.innerHTML = list.length === 0 ? `<tr><td colspan="4" class="text-center p-4 text-slate-400">لا توجد تفاصيل بنود</td></tr>` :
-                    list.map(row => `<tr><td class="p-2.5 font-mono text-teal-700 font-bold">${row.InvoiceId || row.InvoiceNo || '#'}</td><td class="p-2.5">${row.ItemName || '-'}</td><td class="p-2.5 font-mono">${row.Quantity || 1}</td><td class="p-2.5 font-bold font-mono">${(row.TotalPrice || 0).toLocaleString()} ج.م</td></tr>`).join('');
-            }
-        }
-
-        function updateStatusBadge(isConnected, text) {
-            const dot = document.getElementById('statusDot');
-            const textEl = document.getElementById('statusText');
-            const badge = document.getElementById('statusBadge');
-            
-            textEl.innerText = text;
-            if (isConnected) {
-                badge.className = "flex items-center gap-2.5 bg-emerald-50 px-4 py-2 rounded-full border border-emerald-200 transition-all duration-300 shadow-sm";
-                dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.6)] animate-pulse";
-                textEl.className = "text-xs font-bold text-emerald-700";
-            } else {
-                badge.className = "flex items-center gap-2.5 bg-slate-50 px-4 py-2 rounded-full border border-rose-200 transition-all duration-300 shadow-sm";
-                dot.className = "w-2.5 h-2.5 rounded-full bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.6)] animate-pulse";
-                textEl.className = "text-xs font-bold text-rose-600";
-            }
-        }
-
-        function logMessage(msg) {
-            const container = document.getElementById('logsContainer');
-            const time = new Date().toLocaleTimeString('ar-EG');
-            container.innerHTML += `<div class="border-b border-slate-100 pb-1 text-slate-600"><span class="text-teal-600 font-bold font-mono">[${time}]</span> ${msg}</div>`;
-            container.scrollTop = container.scrollHeight;
         }
     </script>
 </body>
