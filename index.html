@@ -53,7 +53,7 @@
                 </button>
             </div>
 
-            <!-- شاشة الكاميرا للـ QR Code (مخفية افتراضياً) -->
+            <!-- شاشة الكاميرا للـ QR Code -->
             <div id="qrScannerContainer" class="hidden mb-4 p-4 bg-slate-900 rounded-2xl border border-slate-700 text-center relative">
                 <div class="flex justify-between items-center mb-2 px-2 text-white">
                     <span class="text-xs font-bold">وجّه الكاميرا نحو كود QR على شاشة الكمبيوتر</span>
@@ -64,8 +64,8 @@
             
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
                 <div class="md:col-span-3">
-                    <label class="block text-xs font-bold mb-1.5 text-slate-600">معرّف الاتصال (WebSocket / ngrok URI):</label>
-                    <input type="text" id="serverUri" value="wss://preformed-flop-kitten.ngrok-free.dev" 
+                    <label class="block text-xs font-bold mb-1.5 text-slate-600">معرّف الاتصال (WebSocket / Local IP / ngrok):</label>
+                    <input type="text" id="serverUri" value="ws://localhost:8081" 
                            class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-teal-700 font-mono text-left tracking-wide focus:outline-none focus:border-teal-500 focus:bg-white transition-all shadow-inner placeholder-slate-400 font-bold">
                 </div>
                 <div>
@@ -246,24 +246,22 @@
         نظام الإشعارات والتقارير المالية الذكي والمؤمن محلياً للعيادات والصيدليات البيطرية.
     </footer>
 
-    <!-- البرمجة الذكية: الكاميرا، الاتصال الدائم، والتحديث التلقائي -->
+    <!-- Script الربط البرمجي السليم -->
     <script>
         let ws;
         let html5QrCode = null;
         let autoRefreshTimer = null;
         let autoReconnectTimer = null;
 
-        // عند فتح الصفحة: استرجاع الرابط المحفوظ والاتصال التلقائي
         window.addEventListener('DOMContentLoaded', () => {
             const savedUri = localStorage.getItem('treasury_ws_uri');
             if (savedUri) {
                 document.getElementById('serverUri').value = savedUri;
-                logMessage("💾 تم استرجاع الرابط المحفوظ تلقائياً.");
+                logMessage("💾 تم استرجاع رابط الاتصال المحفوظ.");
                 connectToComputer();
             }
         });
 
-        // 1. تشغيل / إغلاق كاميرا مسح الـ QR Code
         function toggleScanner() {
             const container = document.getElementById('qrScannerContainer');
             if (container.classList.contains('hidden')) {
@@ -281,15 +279,15 @@
                 { facingMode: "environment" },
                 { fps: 10, qrbox: { width: 220, height: 220 } },
                 (decodedText) => {
-                    logMessage(`📸 تم التقاط الـ QR Code: ${decodedText}`);
+                    logMessage(`📸 تم التقاط الكود: ${decodedText}`);
                     document.getElementById('serverUri').value = decodedText;
                     stopScanner();
                     document.getElementById('qrScannerContainer').classList.add('hidden');
-                    connectToComputer(); // اتصال فوري
+                    connectToComputer();
                 },
-                (errorMessage) => { /* تجاهل الأخطاء أثناء المسح المستمر */ }
+                (errorMessage) => {}
             ).catch(err => {
-                logMessage("❌ تعذر فتح الكاميرا: تأكد من إعطاء الصلاحية للمتصفح.");
+                logMessage("❌ تعذر فتح الكاميرا: تأكد من صلاحيات المتصفح.");
             });
         }
 
@@ -299,7 +297,6 @@
             }
         }
 
-        // 2. الربط بالسيرفر
         function connectToComputer() {
             let uri = document.getElementById('serverUri').value.trim();
             const btn = document.getElementById('btnConnect');
@@ -309,19 +306,16 @@
                 return;
             }
 
-            // تحويل تلقائي لو أُدخل الرابط كـ http إلى ws
             if (uri.startsWith('http://')) uri = uri.replace('http://', 'ws://');
             if (uri.startsWith('https://')) uri = uri.replace('https://', 'wss://');
 
-            // حفظ الرابط دائماً في ذاكرة الهاتف المحلية
             localStorage.setItem('treasury_ws_uri', uri);
-
             logMessage(`جاري الاتصال بالمعرّف: ${uri}...`);
             btn.disabled = true;
             btn.innerHTML = "جاري الربط... ⏳";
 
             if (ws) {
-                ws.onclose = null; // إلغاء الحدث السابق لتجنب تضارب التكرار
+                ws.onclose = null;
                 ws.close();
             }
 
@@ -329,7 +323,7 @@
                 ws = new WebSocket(uri);
 
                 ws.onopen = function() {
-                    logMessage("🟢 تم ربط الجسر بنجاح! الشاشة الآن حية ومستمرة.");
+                    logMessage("🟢 تم الاتصال بسيرفر تطبيق C# بنجاح!");
                     updateStatusBadge(true, "متصل حياً بالخزنة 🟢");
 
                     document.getElementById('reportsPanel').classList.remove('opacity-50', 'pointer-events-none');
@@ -339,24 +333,28 @@
                     btn.className = "w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-3 px-4 rounded-xl shadow-md transition-all active:scale-[0.98]";
                     btn.setAttribute("onclick", "disconnectFromComputer()");
 
-                    // طلب أول وجبة بيانات فوراً
                     requestDataRefresh();
-
-                    // تشغيل التحديث الحقيقي التلقائي كل 10 ثوانٍ
                     startAutoRefresh();
                 };
 
                 ws.onmessage = function(event) {
                     try {
                         const data = JSON.parse(event.data);
-                        if (data.Type === "FULL_TREASURY_DATA") {
+                        
+                        // معالجة نوع الرسالة بأمان
+                        const msgType = data.Type || data.type;
+
+                        if (msgType === "FULL_TREASURY_DATA") {
                             renderFullTreasuryData(data);
-                        } else if (data.Type === "NOTIFICATION") {
-                            logMessage(`${data.Icon || '🔔'} [${data.Title}]: ${data.Body}`);
-                            requestDataRefresh(); // سحب فوري عند وجود إشعار جديد
+                        } else if (msgType === "NOTIFICATION") {
+                            logMessage(`${data.Icon || '🔔'} [${data.Title || 'تنبيه'}]: ${data.Body || ''}`);
+                            requestDataRefresh();
+                        } else {
+                            // إذا وصلت البيانات ككائن مباشر بدون مغلف
+                            renderFullTreasuryData({ Summary: data });
                         }
                     } catch (e) {
-                        logMessage("📥 تلقي رسالة: " + event.data);
+                        logMessage("📥 نص الرسالة المستقبلة: " + event.data);
                     }
                 };
 
@@ -366,7 +364,7 @@
                 };
 
                 ws.onerror = function() {
-                    logMessage("❌ خطأ بالاتصال: تأكد من تشغيل البريدج بالكمبيوتر.");
+                    logMessage("❌ خطأ بالاتصال: تأكد من تشغيل تطبيق C# وبدء السيرفر.");
                     handleDisconnectCleanup();
                 };
 
@@ -384,8 +382,7 @@
 
         function handleDisconnectCleanup() {
             stopAutoRefresh();
-            updateStatusBadge(false, "غير متصل (جاري إعاده الاتصال...)");
-
+            updateStatusBadge(false, "غير متصل (جاري إعادة الاتصال...)");
             document.getElementById('reportsPanel').classList.add('opacity-50', 'pointer-events-none');
 
             const btn = document.getElementById('btnConnect');
@@ -395,12 +392,11 @@
             btn.setAttribute("onclick", "connectToComputer()");
         }
 
-        // 3. التحديث الدائم والحيوية التلقائية
         function startAutoRefresh() {
             stopAutoRefresh();
             autoRefreshTimer = setInterval(() => {
                 requestDataRefresh();
-            }, 10000); // تحديث كتم التنبيهات كل 10 ثوانٍ
+            }, 10000);
         }
 
         function stopAutoRefresh() {
@@ -410,9 +406,9 @@
         function scheduleAutoReconnect() {
             clearTimeout(autoReconnectTimer);
             autoReconnectTimer = setTimeout(() => {
-                logMessage("🔄 إعادة الاتصال الأوتوماتيكي بالسيرفر...");
+                logMessage("🔄 جاري إعاده الاتصال التلقائي...");
                 connectToComputer();
-            }, 5000); // محاولة إعادة الاتصال كل 5 ثوانٍ
+            }, 5000);
         }
 
         function requestDataRefresh() {
@@ -421,47 +417,72 @@
             }
         }
 
-        // 4. عرض البيانات المالية والجداول
+        // دالة تحويل وتنسيق القيم الماليّة الحسابية
+        function parseMoney(val) {
+            if (val === undefined || val === null) return "0.00 ج.م";
+            if (typeof val === 'number') return val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ج.م";
+            
+            let str = val.toString().replace(/[^0-9.-]+/g, "");
+            let num = parseFloat(str);
+            if (isNaN(num)) return "0.00 ج.م";
+            return num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ج.م";
+        }
+
+        function calculateZakat(val) {
+            let str = val.toString().replace(/[^0-9.-]+/g, "");
+            let num = parseFloat(str);
+            if (isNaN(num)) return "0.00 ج.م";
+            return (num * 0.025).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " ج.م";
+        }
+
+        // عـرض وقراءة البيانات بالتفصيل
         function renderFullTreasuryData(data) {
-            if (!data || !data.Summary) return;
+            if (!data) return;
+            
+            const summary = data.Summary || data;
 
-            document.getElementById('valSales').innerText = data.Summary.TotalSales || "0.00 ج.م";
-            document.getElementById('valProfit').innerText = data.Summary.NetProfit || "0.00 ج.م";
-            document.getElementById('valExpenses').innerText = data.Summary.TotalExpenses || "0.00 ج.م";
-            document.getElementById('valCapital').innerText = data.Summary.StockCapital || "0.00 ج.م";
-            document.getElementById('valCOGS').innerText = data.Summary.COGS || "0.00 ج.م";
-            document.getElementById('valCashIncome').innerText = data.Summary.CashIncome || "0.00 ج.م";
-            document.getElementById('valZakat').innerText = data.Summary.Zakat || "0.00 ج.م";
+            document.getElementById('valSales').innerText = parseMoney(summary.TotalSales || summary.sales);
+            document.getElementById('valProfit').innerText = parseMoney(summary.NetProfit || summary.profit);
+            document.getElementById('valExpenses').innerText = parseMoney(summary.TotalExpenses || summary.expenses);
+            
+            const stockCap = summary.StockCapital || summary.stockCapital || "0.00";
+            document.getElementById('valCapital').innerText = parseMoney(stockCap);
+            document.getElementById('valZakat').innerText = calculateZakat(stockCap);
 
-            document.getElementById('valRetail').innerText = data.Summary.RetailSales || "0.00 ج.م";
-            document.getElementById('valWholesale').innerText = data.Summary.WholesaleSales || "0.00 ج.م";
-            document.getElementById('valOnline').innerText = data.Summary.OnlineSales || "0.00 ج.م";
+            document.getElementById('valCOGS').innerText = parseMoney(summary.COGS || summary.cogs);
+            document.getElementById('valCashIncome').innerText = parseMoney(summary.CashIncome || summary.cashIncome);
+
+            document.getElementById('valRetail').innerText = parseMoney(summary.RetailSales || summary.retailSales);
+            document.getElementById('valWholesale').innerText = parseMoney(summary.WholesaleSales || summary.wholesaleSales);
+            document.getElementById('valOnline').innerText = parseMoney(summary.OnlineSales || summary.onlineSales);
 
             document.getElementById('lastUpdatedTime').innerText = `آخر تحديث حي: ${new Date().toLocaleTimeString('ar-EG')}`;
 
             // جدول الفواتير
             const invBody = document.getElementById('invoicesTableBody');
-            if (data.Invoices && data.Invoices.length > 0) {
-                document.getElementById('invoiceCount').innerText = `${data.Invoices.length} فاتورة`;
-                invBody.innerHTML = data.Invoices.map(inv => `
+            const invoices = data.Invoices || summary.Invoices;
+            if (invoices && Array.isArray(invoices) && invoices.length > 0) {
+                document.getElementById('invoiceCount').innerText = `${invoices.length} فاتورة`;
+                invBody.innerHTML = invoices.map(inv => `
                     <tr class="hover:bg-slate-50/80 transition-colors">
-                        <td class="p-2.5 font-bold font-mono text-teal-700">${inv.InvoiceNo || '#'}</td>
-                        <td class="p-2.5">${inv.Customer || 'عميل نقدي'}</td>
+                        <td class="p-2.5 font-bold font-mono text-teal-700">${inv.InvoiceNo || inv.InvoiceId || '#'}</td>
+                        <td class="p-2.5">${inv.Customer || inv.CustomerName || 'عميل نقدي'}</td>
                         <td class="p-2.5"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px]">${inv.PaymentMethod || 'كاش'}</span></td>
-                        <td class="p-2.5 font-bold font-mono text-slate-800">${inv.Amount} ج.م</td>
+                        <td class="p-2.5 font-bold font-mono text-slate-800">${parseMoney(inv.Amount || inv.TotalAmount)}</td>
                     </tr>
                 `).join('');
             }
 
             // جدول المصروفات
             const expBody = document.getElementById('expensesTableBody');
-            if (data.Expenses && data.Expenses.length > 0) {
-                document.getElementById('expenseCount').innerText = `${data.Expenses.length} بند`;
-                expBody.innerHTML = data.Expenses.map(exp => `
+            const expenses = data.Expenses || summary.Expenses;
+            if (expenses && Array.isArray(expenses) && expenses.length > 0) {
+                document.getElementById('expenseCount').innerText = `${expenses.length} بند`;
+                expBody.innerHTML = expenses.map(exp => `
                     <tr class="hover:bg-slate-50/80 transition-colors">
-                        <td class="p-2.5 font-bold text-rose-700">${exp.Type || 'عام'}</td>
-                        <td class="p-2.5 font-bold font-mono text-slate-800">${exp.Amount} ج.م</td>
-                        <td class="p-2.5 text-slate-500 text-[11px] truncate max-w-[120px]">${exp.Notes || '-'}</td>
+                        <td class="p-2.5 font-bold text-rose-700">${exp.Type || exp.ExpenseType || 'عام'}</td>
+                        <td class="p-2.5 font-bold font-mono text-slate-800">${parseMoney(exp.Amount)}</td>
+                        <td class="p-2.5 text-slate-500 text-[11px] truncate max-w-[120px]">${exp.Notes || exp.Note || '-'}</td>
                     </tr>
                 `).join('');
             }
