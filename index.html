@@ -15,6 +15,7 @@
         .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
         .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
         .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .tab-btn.active { background-color: #0d9488; color: #ffffff; }
     </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col antialiased selection:bg-teal-500 selection:text-white">
@@ -181,10 +182,10 @@
 
             <!-- الجداول التفصيلية -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- جدول الفواتير -->
+                <!-- جدول الفواتير الكاملة -->
                 <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col">
                     <h3 class="text-xs font-bold text-slate-700 mb-3 flex items-center justify-between">
-                        <span class="flex items-center gap-2">🛒 حركة أحدث الفواتير المسجلة</span>
+                        <span class="flex items-center gap-2">🛒 سجل كافة الفواتير المسجلة</span>
                         <span id="invoiceCount" class="bg-teal-50 text-teal-700 px-2 py-0.5 rounded-md text-[10px] font-bold">0 فاتورة</span>
                     </h3>
                     <div class="overflow-x-auto custom-scrollbar flex-grow max-h-72">
@@ -204,26 +205,73 @@
                     </div>
                 </div>
 
-                <!-- جدول المصروفات -->
+                <!-- جدول كتالوج الأصناف -->
                 <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col">
                     <h3 class="text-xs font-bold text-slate-700 mb-3 flex items-center justify-between">
-                        <span class="flex items-center gap-2">📑 سجل أحدث المصروفات والخرج</span>
-                        <span id="expenseCount" class="bg-rose-50 text-rose-700 px-2 py-0.5 rounded-md text-[10px] font-bold">0 بند</span>
+                        <span class="flex items-center gap-2">💊 كروت وتفاصيل الأصناف بالمخزن</span>
+                        <span id="itemsCount" class="bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-md text-[10px] font-bold">0 صنف</span>
                     </h3>
                     <div class="overflow-x-auto custom-scrollbar flex-grow max-h-72">
                         <table class="w-full text-right text-xs">
                             <thead class="bg-slate-50 text-slate-500 font-bold sticky top-0">
                                 <tr>
-                                    <th class="p-2.5 rounded-r-lg">نوع المصروف</th>
-                                    <th class="p-2.5">المبلغ</th>
-                                    <th class="p-2.5 rounded-l-lg">ملاحظات</th>
+                                    <th class="p-2.5 rounded-r-lg">اسم الصنف</th>
+                                    <th class="p-2.5">سعر البيع</th>
+                                    <th class="p-2.5 rounded-l-lg">الكمية المتاحة</th>
                                 </tr>
                             </thead>
-                            <tbody id="expensesTableBody" class="divide-y divide-slate-100 text-slate-700 font-medium">
-                                <tr><td colspan="3" class="text-center p-4 text-slate-400 italic">لا توجد مصروفات مسجلة حالياً</td></tr>
+                            <tbody id="itemsTableBody" class="divide-y divide-slate-100 text-slate-700 font-medium">
+                                <tr><td colspan="3" class="text-center p-4 text-slate-400 italic">لا توجد أصناف معروضة حالياً</td></tr>
                             </tbody>
                         </table>
                     </div>
+                </div>
+            </div>
+
+            <!-- تبويبات حركة المبيعات (اليومية / الأسبوعية / السنوية / تفاصيل الفواتير) -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+                    <h3 class="text-xs font-bold text-slate-700">📈 تقارير التحليل والتتبع الزمني:</h3>
+                    <div class="flex gap-1 bg-slate-100 p-1 rounded-xl">
+                        <button onclick="switchTab('daily')" id="btnTabDaily" class="tab-btn active text-xs font-bold px-3 py-1.5 rounded-lg transition-all">الحركة اليومية</button>
+                        <button onclick="switchTab('weekly')" id="btnTabWeekly" class="tab-btn text-xs font-bold px-3 py-1.5 rounded-lg transition-all text-slate-600">الملخص الأسبوعي</button>
+                        <button onclick="switchTab('yearly')" id="btnTabYearly" class="tab-btn text-xs font-bold px-3 py-1.5 rounded-lg transition-all text-slate-600">الملخص السنوي</button>
+                        <button onclick="switchTab('details')" id="btnTabDetails" class="tab-btn text-xs font-bold px-3 py-1.5 rounded-lg transition-all text-slate-600">تفاصيل البنود</button>
+                    </div>
+                </div>
+
+                <!-- جدول محتوى التبويبات -->
+                <div class="overflow-x-auto custom-scrollbar max-h-60">
+                    <table class="w-full text-right text-xs">
+                        <thead id="tabTableHead" class="bg-slate-50 text-slate-500 font-bold sticky top-0">
+                            <!-- يتغير ديناميكياً حسب التبويب -->
+                        </thead>
+                        <tbody id="tabTableBody" class="divide-y divide-slate-100 text-slate-700 font-medium">
+                            <tr><td colspan="4" class="text-center p-4 text-slate-400 italic">بانتظار مزامنة البيانات...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- جدول المصروفات -->
+            <div class="bg-white border border-slate-200 rounded-2xl p-5 shadow-sm flex flex-col">
+                <h3 class="text-xs font-bold text-slate-700 mb-3 flex items-center justify-between">
+                    <span class="flex items-center gap-2">📑 سجل أحدث المصروفات والخرج</span>
+                    <span id="expenseCount" class="bg-rose-50 text-rose-700 px-2 py-0.5 rounded-md text-[10px] font-bold">0 بند</span>
+                </h3>
+                <div class="overflow-x-auto custom-scrollbar flex-grow max-h-56">
+                    <table class="w-full text-right text-xs">
+                        <thead class="bg-slate-50 text-slate-500 font-bold sticky top-0">
+                            <tr>
+                                <th class="p-2.5 rounded-r-lg">نوع المصروف</th>
+                                <th class="p-2.5">المبلغ</th>
+                                <th class="p-2.5 rounded-l-lg">ملاحظات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="expensesTableBody" class="divide-y divide-slate-100 text-slate-700 font-medium">
+                            <tr><td colspan="3" class="text-center p-4 text-slate-400 italic">لا توجد مصروفات مسجلة حالياً</td></tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
@@ -252,8 +300,9 @@
         let html5QrCode = null;
         let autoRefreshTimer = null;
         let autoReconnectTimer = null;
+        let activeTab = 'daily';
+        let cachedSyncData = null;
 
-        // عند فتح الصفحة: استرجاع الرابط المحفوظ والاتصال التلقائي
         window.addEventListener('DOMContentLoaded', () => {
             const savedUri = localStorage.getItem('treasury_ws_uri');
             if (savedUri) {
@@ -263,7 +312,6 @@
             }
         });
 
-        // 1. تشغيل / إغلاق كاميرا مسح الـ QR Code
         function toggleScanner() {
             const container = document.getElementById('qrScannerContainer');
             if (container.classList.contains('hidden')) {
@@ -285,9 +333,9 @@
                     document.getElementById('serverUri').value = decodedText;
                     stopScanner();
                     document.getElementById('qrScannerContainer').classList.add('hidden');
-                    connectToComputer(); // اتصال فوري
+                    connectToComputer();
                 },
-                (errorMessage) => { /* تجاهل الأخطاء أثناء المسح المستمر */ }
+                (errorMessage) => {}
             ).catch(err => {
                 logMessage("❌ تعذر فتح الكاميرا: تأكد من إعطاء الصلاحية للمتصفح.");
             });
@@ -299,7 +347,6 @@
             }
         }
 
-        // 2. الربط بالسيرفر
         function connectToComputer() {
             let uri = document.getElementById('serverUri').value.trim();
             const btn = document.getElementById('btnConnect');
@@ -309,11 +356,9 @@
                 return;
             }
 
-            // تحويل تلقائي لو أُدخل الرابط كـ http إلى ws
             if (uri.startsWith('http://')) uri = uri.replace('http://', 'ws://');
             if (uri.startsWith('https://')) uri = uri.replace('https://', 'wss://');
 
-            // حفظ الرابط دائماً في ذاكرة الهاتف المحلية
             localStorage.setItem('treasury_ws_uri', uri);
 
             logMessage(`جاري الاتصال بالمعرّف: ${uri}...`);
@@ -321,7 +366,7 @@
             btn.innerHTML = "جاري الربط... ⏳";
 
             if (ws) {
-                ws.onclose = null; // إلغاء الحدث السابق لتجنب تضارب التكرار
+                ws.onclose = null;
                 ws.close();
             }
 
@@ -339,21 +384,20 @@
                     btn.className = "w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-3 px-4 rounded-xl shadow-md transition-all active:scale-[0.98]";
                     btn.setAttribute("onclick", "disconnectFromComputer()");
 
-                    // طلب أول وجبة بيانات فوراً
                     requestDataRefresh();
-
-                    // تشغيل التحديث الحقيقي التلقائي كل 10 ثوانٍ
                     startAutoRefresh();
                 };
 
                 ws.onmessage = function(event) {
                     try {
                         const data = JSON.parse(event.data);
-                        if (data.Type === "FULL_TREASURY_DATA") {
+                        if (data.Type === "FULL_SYSTEM_SYNC") {
+                            renderFullSystemSyncData(data.Data);
+                        } else if (data.Type === "FULL_TREASURY_DATA") {
                             renderFullTreasuryData(data);
                         } else if (data.Type === "NOTIFICATION") {
                             logMessage(`${data.Icon || '🔔'} [${data.Title}]: ${data.Body}`);
-                            requestDataRefresh(); // سحب فوري عند وجود إشعار جديد
+                            requestDataRefresh();
                         }
                     } catch (e) {
                         logMessage("📥 تلقي رسالة: " + event.data);
@@ -395,12 +439,11 @@
             btn.setAttribute("onclick", "connectToComputer()");
         }
 
-        // 3. التحديث الدائم والحيوية التلقائية
         function startAutoRefresh() {
             stopAutoRefresh();
             autoRefreshTimer = setInterval(() => {
                 requestDataRefresh();
-            }, 10000); // تحديث كتم التنبيهات كل 10 ثوانٍ
+            }, 10000);
         }
 
         function stopAutoRefresh() {
@@ -412,7 +455,7 @@
             autoReconnectTimer = setTimeout(() => {
                 logMessage("🔄 إعادة الاتصال الأوتوماتيكي بالسيرفر...");
                 connectToComputer();
-            }, 5000); // محاولة إعادة الاتصال كل 5 ثوانٍ
+            }, 5000);
         }
 
         function requestDataRefresh() {
@@ -421,7 +464,55 @@
             }
         }
 
-        // 4. عرض البيانات المالية والجداول
+        // معالجة باقة مزامنة النظام الشاملة (FULL_SYSTEM_SYNC)
+        function renderFullSystemSyncData(data) {
+            if (!data) return;
+            cachedSyncData = data;
+
+            // 1️⃣ تحديث كروت الملاءة والمالية
+            if (data.Treasury) {
+                const t = data.Treasury;
+                document.getElementById('valSales').innerText = (t.TotalSales || 0).toLocaleString('ar-EG') + " ج.م";
+                document.getElementById('valProfit').innerText = (t.NetProfit || 0).toLocaleString('ar-EG') + " ج.م";
+                document.getElementById('valExpenses').innerText = (t.TotalExpenses || 0).toLocaleString('ar-EG') + " ج.م";
+                document.getElementById('valCapital').innerText = (t.StockCapitalValue || 0).toLocaleString('ar-EG') + " ج.م";
+                document.getElementById('valZakat').innerText = ((t.StockCapitalValue || 0) * 0.025).toLocaleString('ar-EG') + " ج.م";
+                document.getElementById('valCOGS').innerText = ((t.TotalSales || 0) - (t.TotalProfit || 0)).toLocaleString('ar-EG') + " ج.م";
+            }
+
+            // 2️⃣ جدول الفواتير التاريخي
+            if (data.InvoicesHistory) {
+                document.getElementById('invoiceCount').innerText = `${data.InvoicesHistory.length} فاتورة`;
+                const invBody = document.getElementById('invoicesTableBody');
+                invBody.innerHTML = data.InvoicesHistory.map(inv => `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="p-2.5 font-bold font-mono text-teal-700">${inv.InvoiceNo || inv.Id || '#'}</td>
+                        <td class="p-2.5">${inv.CustomerName || inv.Customer || 'عميل نقدي'}</td>
+                        <td class="p-2.5"><span class="bg-slate-100 text-slate-700 px-2 py-0.5 rounded text-[10px]">${inv.PaymentMethod || 'كاش'}</span></td>
+                        <td class="p-2.5 font-bold font-mono text-slate-800">${(inv.TotalAmount || 0).toLocaleString()} ج.م</td>
+                    </tr>
+                `).join('');
+            }
+
+            // 3️⃣ جدول كروت وتفاصيل الأصناف
+            if (data.ItemsCatalog) {
+                document.getElementById('itemsCount').innerText = `${data.ItemsCatalog.length} صنف`;
+                const itemBody = document.getElementById('itemsTableBody');
+                itemBody.innerHTML = data.ItemsCatalog.map(item => `
+                    <tr class="hover:bg-slate-50/80 transition-colors">
+                        <td class="p-2.5 font-bold text-slate-800">${item.ItemName || item.Name || '-'}</td>
+                        <td class="p-2.5 font-bold font-mono text-teal-700">${(item.SellPrice || item.Price || 0).toLocaleString()} ج.م</td>
+                        <td class="p-2.5 font-mono font-bold text-indigo-600">${item.Quantity || item.Qty || 0}</td>
+                    </tr>
+                `).join('');
+            }
+
+            // تحديث جدول التبويب الحالي
+            renderTabContent();
+            document.getElementById('lastUpdatedTime').innerText = `آخر تحديث حي: ${new Date().toLocaleTimeString('ar-EG')}`;
+        }
+
+        // عرض باقة البيانات القديمة / المختصرة
         function renderFullTreasuryData(data) {
             if (!data || !data.Summary) return;
 
@@ -439,7 +530,6 @@
 
             document.getElementById('lastUpdatedTime').innerText = `آخر تحديث حي: ${new Date().toLocaleTimeString('ar-EG')}`;
 
-            // جدول الفواتير
             const invBody = document.getElementById('invoicesTableBody');
             if (data.Invoices && data.Invoices.length > 0) {
                 document.getElementById('invoiceCount').innerText = `${data.Invoices.length} فاتورة`;
@@ -453,7 +543,6 @@
                 `).join('');
             }
 
-            // جدول المصروفات
             const expBody = document.getElementById('expensesTableBody');
             if (data.Expenses && data.Expenses.length > 0) {
                 document.getElementById('expenseCount').innerText = `${data.Expenses.length} بند`;
@@ -464,6 +553,54 @@
                         <td class="p-2.5 text-slate-500 text-[11px] truncate max-w-[120px]">${exp.Notes || '-'}</td>
                     </tr>
                 `).join('');
+            }
+        }
+
+        // التبديل بين تبويبات الجداول الزمنيـة
+        function switchTab(tabName) {
+            activeTab = tabName;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active', 'text-white'));
+            
+            if (tabName === 'daily') document.getElementById('btnTabDaily').classList.add('active');
+            if (tabName === 'weekly') document.getElementById('btnTabWeekly').classList.add('active');
+            if (tabName === 'yearly') document.getElementById('btnTabYearly').classList.add('active');
+            if (tabName === 'details') document.getElementById('btnTabDetails').classList.add('active');
+
+            renderTabContent();
+        }
+
+        function renderTabContent() {
+            const head = document.getElementById('tabTableHead');
+            const body = document.getElementById('tabTableBody');
+
+            if (!cachedSyncData) {
+                body.innerHTML = `<tr><td colspan="4" class="text-center p-4 text-slate-400 italic">لا توجد بيانات محملة حالياً</td></tr>`;
+                return;
+            }
+
+            if (activeTab === 'daily') {
+                head.innerHTML = `<tr><th class="p-2.5 rounded-r-lg">رقم الفاتورة</th><th class="p-2.5">العميل</th><th class="p-2.5">الوقت</th><th class="p-2.5 rounded-l-lg">القيمة</th></tr>`;
+                const list = cachedSyncData.DailyMovement || [];
+                body.innerHTML = list.length === 0 ? `<tr><td colspan="4" class="text-center p-4 text-slate-400">لا توجد حركة اليوم</td></tr>` :
+                    list.map(row => `<tr><td class="p-2.5 font-mono text-teal-700 font-bold">${row.InvoiceNo || row.Id}</td><td class="p-2.5">${row.CustomerName || 'نقدي'}</td><td class="p-2.5 text-slate-500">${row.CreatedAt || '-'}</td><td class="p-2.5 font-bold font-mono">${row.TotalAmount} ج.م</td></tr>`).join('');
+            } 
+            else if (activeTab === 'weekly') {
+                head.innerHTML = `<tr><th class="p-2.5 rounded-r-lg">الأسبوع</th><th class="p-2.5">عدد الفواتير</th><th class="p-2.5">المبيعات</th><th class="p-2.5 rounded-l-lg">الأرباح</th></tr>`;
+                const list = cachedSyncData.WeeklyMovement || [];
+                body.innerHTML = list.length === 0 ? `<tr><td colspan="4" class="text-center p-4 text-slate-400">لا توجد بيانات أسبوعية</td></tr>` :
+                    list.map(row => `<tr><td class="p-2.5 font-mono font-bold text-indigo-700">${row.WeekKey}</td><td class="p-2.5 font-mono">${row.TotalInvoices}</td><td class="p-2.5 font-bold font-mono">${(row.WeeklySales || 0).toLocaleString()} ج.م</td><td class="p-2.5 font-bold font-mono text-teal-600">${(row.WeeklyProfit || 0).toLocaleString()} ج.م</td></tr>`).join('');
+            }
+            else if (activeTab === 'yearly') {
+                head.innerHTML = `<tr><th class="p-2.5 rounded-r-lg">السنة</th><th class="p-2.5">عدد الفواتير</th><th class="p-2.5">المبيعات</th><th class="p-2.5 rounded-l-lg">الأرباح</th></tr>`;
+                const list = cachedSyncData.YearlyMovement || [];
+                body.innerHTML = list.length === 0 ? `<tr><td colspan="4" class="text-center p-4 text-slate-400">لا توجد بيانات سنوية</td></tr>` :
+                    list.map(row => `<tr><td class="p-2.5 font-mono font-bold text-indigo-700">${row.YearKey}</td><td class="p-2.5 font-mono">${row.TotalInvoices}</td><td class="p-2.5 font-bold font-mono">${(row.YearlySales || 0).toLocaleString()} ج.م</td><td class="p-2.5 font-bold font-mono text-teal-600">${(row.YearlyProfit || 0).toLocaleString()} ج.م</td></tr>`).join('');
+            }
+            else if (activeTab === 'details') {
+                head.innerHTML = `<tr><th class="p-2.5 rounded-r-lg">رقم الفاتورة</th><th class="p-2.5">الصنف</th><th class="p-2.5">الكمية</th><th class="p-2.5 rounded-l-lg">الإجمالي</th></tr>`;
+                const list = cachedSyncData.InvoiceDetails || [];
+                body.innerHTML = list.length === 0 ? `<tr><td colspan="4" class="text-center p-4 text-slate-400">لا توجد تفاصيل بنود</td></tr>` :
+                    list.map(row => `<tr><td class="p-2.5 font-mono text-teal-700 font-bold">${row.InvoiceId || row.InvoiceNo || '#'}</td><td class="p-2.5">${row.ItemName || '-'}</td><td class="p-2.5 font-mono">${row.Quantity || 1}</td><td class="p-2.5 font-bold font-mono">${(row.TotalPrice || 0).toLocaleString()} ج.م</td></tr>`).join('');
             }
         }
 
